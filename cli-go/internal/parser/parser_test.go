@@ -34,6 +34,9 @@ func TestParseVrFilename_Synthetic(t *testing.T) {
 		{"Sample_Scene_Six_2K_mono.mp4", "", "Sample Scene Six", ProjEquirect180, StereoOff, "2K"},
 		{"generic_clip_1080p.mp4", "", "generic clip", ProjEquirect180, StereoSBS, "1080p"},
 		{"MyClip_TB_360.mp4", "", "MyClip", ProjEquirect360, StereoTB, ""},
+		{"clip_000800_high_SBS_LR.mp4", "", "clip high", ProjFlat, StereoSBS, ""},
+		{"Movie_3D_balanced_4K_FLAT_LR.mp4", "", "Movie 3D balanced", ProjFlat, StereoSBS, "4K"},
+		{"Sample_Scene_Seven_180_SBS_LR.mp4", "", "Sample Scene Seven", ProjEquirect180, StereoSBS, ""},
 	}
 
 	for _, c := range cases {

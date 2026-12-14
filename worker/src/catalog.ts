@@ -93,7 +93,8 @@ async function scanBucket(env: Env): Promise<CatalogEntry[]> {
       size: obj.size,
       etag: obj.etag,
       uploaded: obj.uploaded.toISOString(),
-      vr: sidecar?.parsed ?? parseVrFilename(filename),
+      // Filename is the source of truth: parse it live so parser fixes apply to old uploads too.
+      vr: parseVrFilename(filename),
       sidecar,
       hasThumb: thumbKeys.has(`${THUMB_PREFIX}${filename}.jpg`),
     };

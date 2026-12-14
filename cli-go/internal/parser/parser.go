@@ -71,7 +71,7 @@ var naShortCodes = []string{"nam", "naw", "tdrm", "tspa", "ptgs"}
 
 var tagTokenSet = map[string]struct{}{
 	"mkx200": {}, "mkx220": {}, "rf52": {}, "fisheye": {},
-	"180x180": {}, "360x180": {}, "180": {}, "360": {},
+	"180x180": {}, "360x180": {}, "180": {}, "360": {}, "flat": {},
 	"lr": {}, "tb": {}, "ou": {}, "sbs": {}, "3dh": {}, "3dv": {}, "mono": {},
 	"vr265": {}, "vrdesktophd": {}, "8kvr265": {}, "6kvr265": {}, "4kvr265": {},
 	"2k": {}, "4k": {}, "6k": {}, "8k": {},
@@ -127,6 +127,8 @@ var (
 	reRF52    = regexp.MustCompile(`(?i)RF52`)
 	reFisheye = regexp.MustCompile(`(?i)FISHEYE`)
 	re360     = regexp.MustCompile(`(?i)(?:^|[_\-])360(?:[_\-.]|$)|360x180`)
+	re180     = regexp.MustCompile(`(?i)(?:^|[_\-])180(?:[_\-.]|$)|180x180`)
+	reFlat    = regexp.MustCompile(`(?i)(?:^|[_\-])(?:FLAT|SBS)(?:[_\-.]|$)`)
 	reMono    = regexp.MustCompile(`(?i)(?:^|[_\-])mono(?:[_\-.]|$)|(?:^|[_\-])2D(?:[_\-.]|$)`)
 	reTB      = regexp.MustCompile(`(?i)(?:^|[_\-])(?:TB|OU|3dv)(?:[_\-.]|$)`)
 
@@ -186,6 +188,13 @@ func detectProjection(filename string) (Projection, int) {
 	}
 	if re360.MatchString(filename) {
 		return ProjEquirect360, 360
+	}
+	if re180.MatchString(filename) {
+		return ProjEquirect180, 180
+	}
+	// Flat 3D (2D->3D conversions, 3D films): shown on a virtual screen, not a dome.
+	if reFlat.MatchString(filename) {
+		return ProjFlat, 0
 	}
 	return ProjEquirect180, 180
 }

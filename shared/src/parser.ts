@@ -4,7 +4,7 @@
  * Filename conventions encode:
  * - Studio prefix (e.g. "STUDIO_A_", "STUDIO-B-")
  * - Resolution (e.g. "2900p", "4096p", "8K", "vrdesktophd")
- * - Projection (e.g. "MKX200", "180x180", "fisheye")
+ * - Projection (e.g. "MKX200", "180x180", "fisheye"; "FLAT" or "SBS" = flat 3D screen)
  * - Stereo mode (e.g. "_LR", "_TB", "3dh")
  *
  * Output is best-effort: missing fields are returned null. Title falls back to
@@ -93,6 +93,7 @@ const TAG_TOKENS = [
   /^360x180$/i,
   /^180$/,
   /^360$/,
+  /^FLAT$/i,
   // Stereo
   /^LR$/i,
   /^TB$/i,
@@ -142,6 +143,13 @@ function detectProjection(filename: string): { projection: Projection; fov: numb
   if (/FISHEYE/i.test(filename)) return { projection: 'fisheye', fov: 180 };
   if (/(?:^|[_\-])360(?:[_\-.]|$)|360x180/i.test(filename)) {
     return { projection: 'equirect-360', fov: 360 };
+  }
+  if (/(?:^|[_\-])180(?:[_\-.]|$)|180x180/i.test(filename)) {
+    return { projection: 'equirect-180', fov: 180 };
+  }
+  // Flat 3D (2D->3D conversions, 3D films): shown on a virtual screen, not a dome.
+  if (/(?:^|[_\-])(?:FLAT|SBS)(?:[_\-.]|$)/i.test(filename)) {
+    return { projection: 'flat', fov: 0 };
   }
   // Default for VR content: equirect-180.
   return { projection: 'equirect-180', fov: 180 };
