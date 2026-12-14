@@ -2,6 +2,7 @@ import { tokenQuery } from '../auth';
 import { loadCatalog } from '../catalog';
 import type { CatalogEntry, Env } from '../types';
 import { STYLES } from './styles';
+import { VR_TOGGLE_JS } from './vr-toggle';
 
 /**
  * Per-video page. Loads the DeoVR `<deo-video>` web component (bundle
@@ -76,6 +77,7 @@ function renderHtml(entry: CatalogEntry, origin: string, tq: string): string {
     display: block;
   }
 </style>
+<script>${VR_TOGGLE_JS}</script>
 <script src="/assets/deovr/bundle.js?${tq}" async></script>
 </head>
 <body>
@@ -83,9 +85,11 @@ function renderHtml(entry: CatalogEntry, origin: string, tq: string): string {
   <a class="player-back" href="/?${tq}">← Library</a>
   <h1 class="player-title">${escapeHtml(entry.vr.title)}</h1>
 
-  <deo-video poster="${thumbUrl}">
+  <deo-video poster="${thumbUrl}"${flatScreenAttributes(entry)}>
     <source src="${videoUrl}" type="video/mp4">
   </deo-video>
+
+  <p class="player-hint">In VR: click a thumbstick to switch between flat screen and 180°.</p>
 
   <div class="player-actions">
     <a class="btn" href="${deovrDeeplink}">Open in DeoVR</a>
@@ -105,6 +109,24 @@ function renderHtml(entry: CatalogEntry, origin: string, tq: string): string {
 </div>
 </body>
 </html>`;
+}
+
+/**
+ * Flat 3D files (2D->3D conversions) must tell <deo-video> to draw a screen, or it maps the
+ * frame onto a 180-degree dome. VR projections keep the component's defaults.
+ */
+function flatScreenAttributes(entry: CatalogEntry): string {
+  if (entry.vr.projection !== 'flat') return '';
+  const format = entry.vr.stereoMode === 'tb' ? 'TB' : entry.vr.stereoMode === 'off' ? 'mono' : 'LR';
+  const attributes = [` flat format="${format}"`];
+  const { width, height } = entry.sidecar ?? { width: null, height: null };
+  if (width && height) {
+    // Aspect of one eye's picture, e.g. 7680x2160 full SBS -> 3840:2160.
+    const eyeWidth = format === 'LR' ? width / 2 : width;
+    const eyeHeight = format === 'TB' ? height / 2 : height;
+    attributes.push(` flat-aspect="${Math.round(eyeWidth)}:${Math.round(eyeHeight)}"`);
+  }
+  return attributes.join('');
 }
 
 function metaRow(label: string, value: string): string {
