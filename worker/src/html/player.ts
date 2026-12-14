@@ -2,6 +2,7 @@ import { tokenQuery } from '../auth';
 import { loadCatalog } from '../catalog';
 import type { CatalogEntry, Env } from '../types';
 import { STYLES } from './styles';
+import { VR_AMBIENT_JS } from './vr-ambient';
 import { VR_TOGGLE_JS } from './vr-toggle';
 
 /**
@@ -78,6 +79,7 @@ function renderHtml(entry: CatalogEntry, origin: string, tq: string): string {
   }
 </style>
 <script>${VR_TOGGLE_JS}</script>
+<script>${VR_AMBIENT_JS}</script>
 <script src="/assets/deovr/bundle.js?${tq}" async></script>
 </head>
 <body>
